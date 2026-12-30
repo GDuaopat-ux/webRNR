@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RNR-CA 2.0 Assessment Platform</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- html2pdf Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #818cf8;
+      --secondary: #2563eb;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --gradient-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%);
+      --gradient-btn: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #2563eb 100%);
+      --shadow-sm: 0 2px 5px rgba(79, 70, 229, 0.05);
+      --shadow-md: 0 12px 28px -6px rgba(79, 70, 229, 0.14);
+      --shadow-lg: 0 22px 40px -8px rgba(79, 70, 229, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .vector-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: floatMotion 20s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 550px; height: 550px; background: #818cf8; top: -140px; right: -100px; }
+    .blob-2 { width: 650px; height: 650px; background: #60a5fa; bottom: -160px; left: -140px; animation-duration: 24s; }
+    .blob-3 { width: 420px; height: 420px; background: #c084fc; top: 38%; left: 32%; animation-duration: 28s; }
+
+    @keyframes floatMotion {
+      0% { transform: translateY(0px) rotate(0deg) scale(1); }
+      100% { transform: translateY(45px) rotate(12deg) scale(1.06); }
+    }
+
+    /* LOGIN & REGISTRASI GATE */
+    #login-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(16px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    .login-card {
+      background: rgba(255, 255, 255, 0.98);
+      width: 100%;
+      max-width: 480px;
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      animation: zoomEntrance 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes zoomEntrance {
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .auth-tab-switch {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: var(--radius-md);
+      padding: 5px;
+      margin-bottom: 24px;
+      gap: 6px;
+    }
+    .auth-tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .auth-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .login-icon-box {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      background: var(--gradient-brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+    }
+    .login-title {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin-bottom: 4px;
+    }
+    .login-subtitle {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .login-group {
+      margin-bottom: 15px;
+    }
+    .login-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .login-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .login-input-wrapper i {
+      position: absolute;
+      left: 16px;
+      color: #94a3b8;
+      font-size: 15px;
+    }
+    .login-input {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      font-size: 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all 0.25s ease;
+      background: #f8fafc;
+    }
+    .login-input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+    .login-error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* HEADER */
+    header.main-header {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--gradient-brand);
+      color: #fff;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+    .brand-info h1 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.4px;
+    }
+    .brand-info p {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      background: #f1f5f9;
+      border-radius: 50px;
+      border: 1px solid var(--border-color);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* TABS */
+    .tab-bar-container {
+      max-width: 1320px;
+      margin: 24px auto 0;
+      padding: 0 24px;
+    }
+    .tab-nav {
+      display: flex;
+      gap: 8px;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .nav-tab-btn {
+      flex: 1;
+      min-width: 170px;
+      padding: 14px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .nav-tab-btn:hover { background: #f1f5f9; color: var(--primary); }
+    .nav-tab-btn.active {
+      background: var(--gradient-brand);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+    }
+
+    main.main-body {
+      max-width: 1320px;
+      margin: 24px auto 80px;
+      padding: 0 24px;
+    }
+    .panel-view { display: none; animation: fadeInSlide 0.3s ease forwards; }
+    .panel-view.active { display: block; }
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS */
+    .card-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      padding: 34px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+    .card-header-wrap {
+      margin-bottom: 24px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 16px;
+    }
+    .card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1e1b4b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-title i {
+      color: #fff;
+      background: var(--gradient-brand);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      padding-left: 50px;
+    }
+
+    /* GRIDS */
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    @media (max-width: 992px) { .form-grid-3, .form-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .form-grid-3, .form-grid-2, .form-grid-4 { grid-template-columns: 1fr; } }
+
+    .form-field { display: flex; flex-direction: column; gap: 8px; }
+    .form-field label { font-size: 13px; font-weight: 700; color: #334155; }
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #fbfcfe;
+      transition: all 0.2s ease;
+      color: var(--text-main);
+    }
+    .form-input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+      outline: none;
+    }
+    textarea.form-input { min-height: 105px; resize: vertical; }
+
+    /* BUTTONS */
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 15px 32px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-action:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .btn-action:active { transform: translateY(1px); }
+    .btn-primary { background: var(--gradient-btn); color: #fff; }
+    .btn-success-large { background: linear-gradient(135deg, #15803d 0%, #16a34a 50%, #22c55e 100%); color: #fff; }
+    .btn-secondary { background: #d4deff; color: #334155; border: 1.5px solid var(--border-color); }
+    .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-danger { background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%); color: #fff; }
+
+    .bottom-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1.5px dashed var(--border-color);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .subtabs-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .subtab-pill {
+      padding: 10px 20px;
+      border: 1.5px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-muted);
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .subtab-pill.active {
+      background: #312e81;
+      color: #fff;
+      border-color: #312e81;
+      box-shadow: 0 4px 12px rgba(49, 46, 129, 0.25);
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      transition: all 0.2s ease;
+    }
+    .question-card:hover { border-color: #cbd5e1; box-shadow: var(--shadow-sm); }
+    .question-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .code-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+    .domain-badge { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+    .question-text { font-size: 14.5px; font-weight: 700; color: #1e293b; margin-bottom: 10px; }
+    .question-guide {
+      font-size: 12.5px;
+      color: #475569;
+      background: #f8fafc;
+      border-left: 4px solid #818cf8;
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 16px;
+    }
+
+    .score-group-selector { display: flex; gap: 12px; }
+    .radio-hidden { display: none; }
+    .score-label-btn {
+      flex: 1;
+      text-align: center;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fff;
+      color: #334155;
+    }
+    .score-label-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .radio-hidden:checked + .score-label-btn {
+      background: var(--gradient-brand);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+
+    .stat-display-card {
+      background: #fff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-display-num { font-size: 30px; font-weight: 800; color: var(--primary); }
+    .stat-display-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-top: 6px; }
+
+    .styled-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+    .styled-table th, .styled-table td { padding: 13px 16px; border-bottom: 1px solid var(--border-color); text-align: left; }
+    .styled-table th { background: #f8fafc; color: #475569; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge-pill { display: inline-block; padding: 5px 12px; border-radius: 50px; font-size: 11.5px; font-weight: 800; }
+    .pill-red { background: var(--danger-soft); color: var(--danger); }
+    .pill-yellow { background: #fef3c7; color: #b45309; }
+    .pill-green { background: var(--success-soft); color: var(--success); }
+
+    .pdf-editor-panel {
+      background: #fdfefe;
+      border: 2px solid var(--primary-light);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pdf-editor-title { font-size: 16px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .pdf-editor-desc { font-size: 12.5px; color: var(--text-muted); margin-bottom: 18px; }
+
+    /* OPTIMIZED PRINTABLE PDF (F4 FOLIO) */
+    #printable-pdf-document {
+      background: #ffffff;
+      width: 760px;
+      margin: 0 auto;
+      padding: 30px 40px;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1.5;
+      position: relative;
+      box-sizing: border-box;
+    }
+    .watermark-confidential {
+      position: absolute;
+      top: 35%;
+      left: 15%;
+      font-size: 80px;
+      font-weight: 900;
+      color: rgba(220, 38, 38, 0.05);
+      letter-spacing: 14px;
+      pointer-events: none;
+      z-index: 0;
+      text-transform: uppercase;
+      border: 8px solid rgba(220, 38, 38, 0.05);
+      padding: 10px 40px;
+      border-radius: 20px;
+      transform: rotate(-25deg);
+    }
+    .table-kop {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 2.5px solid #1e1b4b;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+    }
+    .table-kop td { vertical-align: middle; padding-bottom: 12px; }
+    .doc-headline { text-align: center; margin-bottom: 16px; position: relative; z-index: 2; }
+    .doc-headline h1 { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #1e1b4b; margin: 0; }
+    .doc-headline p { font-size: 11px; color: #475569; margin-top: 3px; font-weight: 600; }
+    .doc-section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      background: #f1f5f9;
+      padding: 5px 10px;
+      border-left: 4px solid #3730a3;
+      text-transform: uppercase;
+      margin: 14px 0 8px;
+      position: relative;
+      z-index: 2;
+      color: #1e293b;
+    }
+    .doc-info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      position: relative;
+      z-index: 2;
+    }
+    .doc-info-table td { padding: 3px 4px; vertical-align: top; word-wrap: break-word; }
+    .doc-info-table td.lbl { width: 170px; font-weight: 700; color: #334155; }
+    .doc-info-table td.sep { width: 15px; text-align: center; }
+    .doc-info-table td.val { color: #0f172a; }
+    .doc-narrative-box {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.7;
+      text-align: justify;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 12px;
+    }
+    .doc-signature-block {
+      margin-top: 28px;
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 11.5px;
+      position: relative;
+      z-index: 2;
+      page-break-inside: avoid;
+    }
+
+    #status-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      z-index: 10000;
+      transform: translateY(120px);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #status-toast.show { transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div class="vector-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-icon-box">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 class="login-title">Silahkan Masuk</h2>
+      <p class="login-subtitle">Asesmen Psikologi &amp; Analisa Kriminogenik RNR-CA</p>
+
+      <div class="auth-tab-switch">
+        <button type="button" class="auth-tab-btn active" id="btn-tab-login" onclick="switchAuthTab('login')">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk
+        </button>
+        <button type="button" class="auth-tab-btn" id="btn-tab-register" onclick="switchAuthTab('register')">
+          <i class="fa-solid fa-user-plus"></i> Daftar
+        </button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)">
+        <div class="login-group">
+          <label for="input-username">Nama Pengguna (Username)</label>
+          <div class="login-input-wrapper">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="input-username" class="login-input" placeholder="username" autocomplete="off" required />
+          </div>
+        </div>
+
+        <div class="login-group">
+          <label for="input-password">Kata Sandi (Password)</label>
+          <div class="login-input-wrapper">
+            <i class="fa-solid fa-key"></i>
+            <input type="password" id="input-password" class="login-input" placeholder="Masukan kata sandi " required />
+          </div>
+        </div>
+
+        <div id="login-error-text" class="login-error-msg">
+          <i class="fa-solid fa-triangle-exclamation"></i> Nama Pengguna atau Kata Sandi salah!
+        </div>
+
+        <div style="margin-top: 22px;">
+          <button type="submit" id="btn-submit-login" class="btn-action btn-primary" style="width:100%;">
+            <i class="fa-solid fa-right-to-bracket"></i> Lanjutkan!
+          </button>
+        </div>
+      </form>
+
+      <!-- FORM REGISTRASI USER (LANGSUNG AUTO-LOGIN) -->
+      <form id="register-form" style="display:none;" onsubmit="handleRegisterSubmit(event)">
+        <div class="login-group">
+          <label for="reg-nama">Nama (tanpa spasi)</label>
+          <div class="login-input-wrapper">
+            <i class="fa-solid fa-id-badge"></i>
+            <input type="text" id="reg-nama" class="login-input" placeholder="Contoh: fahmikafrawi" required />
+          </div>
+        </div>
+
+        <div class="login-group">
+          <label for="reg-instansi">Nama Instansi</label>
+          <div class="login-input-wrapper">
+            <i class="fa-solid fa-building-columns"></i>
+            <input type="text" id="reg-instansi" class="login-input" placeholder="Contoh: Lapas Kelas IIB Sumedang" required />
+          </div>
+        </div>
+
+        <div class="login-group">
+          <label for="reg-password">Kata Sandi</label>
+          <div class="login-input-wrapper">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="reg-password" class="login-input" placeholder="Minimal 4 karakter" required />
+          </div>
+        </div>
+
+        <div class="login-group">
+          <label for="reg-confirm-password">Konfirmasi Kata Sandi</label>
+          <div class="login-input-wrapper">
+            <i class="fa-solid fa-check-double"></i>
+            <input type="password" id="reg-confirm-password" class="login-input" placeholder="Ulangi kata sandi" required />
+          </div>
+        </div>
+
+        <div id="reg-error-text" class="login-error-msg">
+          <i class="fa-solid fa-triangle-exclamation"></i> Masukan kata sandi yang sesuai!
+        </div>
+
+        <div style="margin-top: 22px;">
+          <button type="submit" id="btn-submit-reg" class="btn-action btn-success-large" style="width:100%;">
+            <i class="fa-solid fa-paper-plane"></i> Simpan &amp; Daftar User
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="main-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-icon">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div class="brand-info">
+          <h1>ASESMEN PSIKOLOGI &amp; ANALISA KRIMINOGENIK </h1>
+          <p>Psikolog &bull; Lapas Kelas IIB Sumedang</p>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div class="user-pill">
+          <i class="fa-solid fa-circle-user" style="color:var(--primary);"></i>
+          <span>Asesor: <strong id="header-user-display">Trial</strong></span>
+        </div>
+        <button class="btn-action btn-secondary" onclick="handleLogout()" style="padding:9px 18px; font-size:13px;">
+          <i class="fa-solid fa-power-off"></i> Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <div class="tab-bar-container">
+    <nav class="tab-nav">
+      <button class="nav-tab-btn active" onclick="activateTab('tab-beranda')">
+        <i class="fa-solid fa-house"></i> Beranda &amp; Panduan
+      </button>
+      <button class="nav-tab-btn" onclick="activateTab('tab-identitas')">
+        <i class="fa-solid fa-address-card"></i> 1. Identitas
+      </button>
+      <button class="nav-tab-btn" onclick="activateTab('tab-kuesioner')">
+        <i class="fa-solid fa-list-check"></i> 2. Kuesioner
+      </button>
+      <button class="nav-tab-btn" onclick="activateTab('tab-pathway')">
+        <i class="fa-solid fa-diagram-project"></i> 3. Pathway Intervensi
+      </button>
+      <button class="nav-tab-btn" onclick="activateTab('tab-rekap')">
+        <i class="fa-solid fa-cloud-arrow-up"></i> 4. Rekap &amp; Kirim
+      </button>
+      <button class="nav-tab-btn" onclick="activateTab('tab-pdf')">
+        <i class="fa-solid fa-file-pdf"></i> 5. Hasil
+      </button>
+    </nav>
+  </div>
+
+  <main class="main-body">
+
+    <!-- PANEL 0: BERANDA -->
+    <section id="tab-beranda" class="panel-view active">
+      <div class="card-box">
+        <div class="card-header-wrap">
+          <div class="card-title">
+            <i class="fa-solid fa-circle-info"></i>
+            Protokol Asesmen Terstruktur RNR-CA
+          </div>
+          <div class="card-desc">Sistem evaluasi ilmiah untuk pemetaan faktor kriminogenik dan perumusan rekomendasi rehabilitasi perilaku di Lembaga Pemasyarakatan Sumedang.</div>
+        </div>
+
+        <div style="background:#eff6ff; border-left:5px solid var(--primary); padding:18px 22px; border-radius:var(--radius-md); margin-bottom:28px;">
+          <h4 style="color:#1e40af; font-size:15px; font-weight:800; margin-bottom:4px;">
+            <i class="fa-solid fa-shield-halved"></i> STATUS METODOLOGIS
+          </h4>
+          <p style="font-size:13.5px; color:#1e3a8a;">
+            Instrumen ini adalah prototipe asesmen terstruktur berbasis RNR untuk mengevaluasi perilaku forensik. Skor bersifat provisional dan dirancang untuk membantu perumusan intervensi rehabilitasi yang sesuai dengan kondisi dan tepat sasaran.
+          </p>
+        </div>
+
+        <div class="form-grid-3">
+          <div style="background:#f8fafc; padding:24px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <h4 style="color:var(--primary-dark); font-size:16px; font-weight:800; margin-bottom:10px;">
+              <i class="fa-solid fa-crosshairs"></i> Resiko (Risk)
+            </h4>
+            <p style="font-size:13px; color:#475569;">
+              Menilai riwayat pelanggaran dan adaptasi subjek di institusional untuk menentukan dosis serta melihat program pembinaan yang sesuai dengan kondisi.
+            </p>
+          </div>
+          <div style="background:#f8fafc; padding:24px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <h4 style="color:var(--primary-dark); font-size:16px; font-weight:800; margin-bottom:10px;">
+              <i class="fa-solid fa-bullseye"></i> Need Principle
+            </h4>
+            <p style="font-size:13px; color:#475569;">
+              8 Domain khusus yang digunakan untuk melihat riwayat pengulangan tindakan kejahatan.
+            </p>
+          </div>
+          <div style="background:#f8fafc; padding:24px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+            <h4 style="color:var(--primary-dark); font-size:16px; font-weight:800; margin-bottom:10px;">
+              <i class="fa-solid fa-universal-access"></i> Responsivity
+            </h4>
+            <p style="font-size:13px; color:#475569;">
+              Menyelaraskan teknik bimbingan dengan kapasitas kognitif, literasi, kondisi psikologis, serta kesiapan internal dari subjek untuk berubah.
+            </p>
+          </div>
+        </div>
+
+        <div class="bottom-action-bar" style="justify-content: flex-end;">
+          <button class="btn-action btn-primary" onclick="activateTab('tab-identitas')">
+            Mulai Pengisian Identitas <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 1: IDENTITAS -->
+    <section id="tab-identitas" class="panel-view">
+      <div class="card-box">
+        <div class="card-header-wrap">
+          <div class="card-title">
+            <i class="fa-solid fa-id-card"></i>
+            Profil Identitas
+          </div>
+          <div class="card-desc">Silahkan isi identitas denga sebenar-benarnya, berdasarkan profil dari subjek/klien.</div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label>Nomor Asesmen</label>
+            <input type="text" id="klien_no_asesmen" class="form-input" placeholder="Contoh: RNR-2026-001" />
+          </div>
+          <div class="form-field">
+            <label>Nama / Inisial </label>
+            <input type="text" id="klien_nama" class="form-input" placeholder="Nama Lengkap disertakan nama Ayah" />
+          </div>
+          <div class="form-field">
+            <label>Tanggal Lahir</label>
+            <input type="date" id="klien_tgl_lahir" class="form-input" onchange="calculateAgeFromDOB()" />
+          </div>
+          <div class="form-field">
+            <label>Usia / Umur (Otomatis)</label>
+            <input type="text" id="klien_usia" class="form-input" placeholder="otomatis" readonly style="background:#f1f5f9; font-weight:700; color:var(--primary-dark);" />
+          </div>
+          <div class="form-field">
+            <label>Jenis Kelamin</label>
+            <select id="klien_gender" class="form-input">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Pendidikan Terakhir</label>
+            <input type="text" id="klien_pendidikan" class="form-input" placeholder="Contoh: SMA Sederajat / S1" />
+          </div>
+          <div class="form-field">
+            <label>Status Perkawinan</label>
+            <select id="klien_kawin" class="form-input">
+              <option value="Belum Kawin">Belum Kawin</option>
+              <option value="Kawin">Kawin</option>
+              <option value="Cerai Hidup">Cerai Hidup</option>
+              <option value="Cerai Mati">Cerai Mati</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Pekerjaan Sebelum Ditahan</label>
+            <input type="text" id="klien_pekerjaan" class="form-input" placeholder="Contoh: Wiraswasta / Karyawan Swasta" />
+          </div>
+          <div class="form-field">
+            <label>Tanggal Asesmen</label>
+            <input type="date" id="klien_tanggal" class="form-input" />
+          </div>
+          <div class="form-field">
+            <label>Asesor / Pemeriksa</label>
+            <input type="text" id="klien_asesor" class="form-input" placeholder="Nama Lengkap Asesor" />
+          </div>
+          <div class="form-field">
+            <label>Status Hukum</label>
+            <input type="text" id="klien_status_hukum" class="form-input" placeholder="Contoh: Narapidana / Tahanan " />
+          </div>
+          <div class="form-field">
+            <label>Pasal Pelanggaran / Dakwaan</label>
+            <input type="text" id="klien_pasal" class="form-input" placeholder="Contoh: Pasal 363 Ayat (1) KUHP" />
+          </div>
+        </div>
+
+        <div style="margin: 24px 0 20px; border-bottom: 1.5px dashed var(--border-color);"></div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label>Putusan Pengadilan (Vonis)</label>
+            <input type="text" id="klien_putusan" class="form-input" placeholder="Contoh: 2 Tahun 6 Bulan Penjara" />
+          </div>
+          <div class="form-field">
+            <label>Lama Pidana Total</label>
+            <input type="text" id="klien_lama_pidana" class="form-input" placeholder="Contoh: 30 Bulan" />
+          </div>
+          <div class="form-field">
+            <label>Sisa Masa Pidana</label>
+            <input type="text" id="klien_sisa_pidana" class="form-input" placeholder="Contoh: 11 Bulan" />
+          </div>
+          <div class="form-field">
+            <label>Riwayat PB / CB / Program Sebelumnya</label>
+            <input type="text" id="klien_riwayat_pb" class="form-input" placeholder="Contoh: Belum Pernah / Pernah CB Tahun 2023" />
+          </div>
+        </div>
+
+        <div class="bottom-action-bar">
+          <button class="btn-action btn-secondary" onclick="activateTab('tab-beranda')">
+            <i class="fa-solid fa-arrow-left"></i> Beranda
+          </button>
+          <button class="btn-action btn-primary" onclick="activateTab('tab-kuesioner')">
+            Lanjut ke Kuesioner Asesmen <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: KUESIONER -->
+    <section id="tab-kuesioner" class="panel-view">
+      <div class="card-box">
+        <div class="card-header-wrap">
+          <div class="card-title">
+            <i class="fa-solid fa-list-check"></i>
+            Butir Kuesioner  (0–1–2)
+          </div>
+          <div class="card-desc">Beri skor berdasarkan hasil dari data wawancara, observasi, dan dokumen pendukung.</div>
+        </div>
+
+        <div class="subtabs-nav">
+          <button class="subtab-pill active" onclick="switchQuestionSubTab('box-risk')">Risk (R1–R8)</button>
+          <button class="subtab-pill" onclick="switchQuestionSubTab('box-need')">Dynamic Need (N1–N32)</button>
+          <button class="subtab-pill" onclick="switchQuestionSubTab('box-responsivity')">Responsivity (P1–P10)</button>
+          <button class="subtab-pill" onclick="switchQuestionSubTab('box-clinical')">Clinical &amp; Safety Flags</button>
+          <button class="subtab-pill" onclick="switchQuestionSubTab('box-protective')">Protective &amp; Stage</button>
+        </div>
+
+        <div id="box-risk" class="subtab-panel">
+          <div id="container-risk-questions"></div>
+        </div>
+
+        <div id="box-need" class="subtab-panel" style="display:none;">
+          <div id="container-need-questions"></div>
+        </div>
+
+        <div id="box-responsivity" class="subtab-panel" style="display:none;">
+          <div id="container-resp-questions"></div>
+        </div>
+
+        <div id="box-clinical" class="subtab-panel" style="display:none;">
+          <div id="container-clin-questions"></div>
+
+          <div style="background:#fff1f2; border:2px solid #fecdd3; border-radius:var(--radius-md); padding:24px; margin-top:24px;">
+            <h4 style="color:#be123c; font-size:16px; font-weight:800; margin-bottom:12px;">
+              <i class="fa-solid fa-triangle-exclamation"></i> Protokol Keselamatan Kritis (Safety Flags)
+            </h4>
+            <div style="display:flex; flex-direction:column; gap:12px; font-size:14px; font-weight:600; color:#334155;">
+              <label><input type="checkbox" id="sf_1" /> 1. Dalam satu bulan terakhir, ada pikiran/keinginan untuk mengakhiri hidup.</label>
+              <label><input type="checkbox" id="sf_2" /> 2. Ada dorongan aktif untuk melukai diri sendiri (self-harm).</label>
+              <label><input type="checkbox" id="sf_3" /> 3. Memiliki riwayat percobaan bunuh diri di masa lalu.</label>
+              <label><input type="checkbox" id="sf_4" /> 4. Saat ini ada rencana terstruktur atau akses terhadap sarana menyakiti diri.</label>
+              <label><input type="checkbox" id="sf_5" /> 5. Ada ancaman kekerasan akut yang ditujukan kepada orang lain.</label>
+            </div>
+
+            <div style="margin-top:18px;">
+              <label style="font-weight:800; font-size:13.5px; color:#1e1b4b;">Status Tindakan Keselamatan:</label>
+              <select id="safety_status_select" class="form-input" style="margin-top:6px; font-weight:700;">
+                <option value="Tidak terindikasi">Tidak terindikasi (Aman)</option>
+                <option value="Perlu asesmen klinis lanjutan">Perlu asesmen klinis lanjutan</option>
+                <option value="Perlu intervensi / rujukan darurat segera sesuai SOP">Perlu intervensi / rujukan darurat segera sesuai SOP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="box-protective" class="subtab-panel" style="display:none;">
+          <div class="form-field" style="background:#f8fafc; padding:22px; border-radius:var(--radius-md); border:1px solid var(--border-color); margin-bottom:24px;">
+            <label style="font-size:15px; font-weight:800; color:var(--primary-dark);">Stages of Change (Tahap Kesiapan Perubahan Klien)</label>
+            <select id="stage_select" class="form-input" style="font-weight:700; margin-top:8px;">
+              <option value="Precontemplation (Tidak melihat kebutuhan berubah; niat rendah)">Precontemplation (Tidak melihat kebutuhan berubah; niat rendah)</option>
+              <option value="Contemplation (Mengakui sebagian masalah tetapi ambivalen)">Contemplation (Mengakui sebagian masalah tetapi ambivalen)</option>
+              <option value="Preparation (Ada niat dan rencana konkret)" selected>Preparation (Ada niat dan rencana konkret)</option>
+              <option value="Action (Perubahan perilaku sudah dimulai)">Action (Perubahan perilaku sudah dimulai)</option>
+              <option value="Maintenance (Perubahan dipertahankan)">Maintenance (Perubahan dipertahankan)</option>
+              <option value="Relapse/recycle (Kembali ke pola lama setelah usaha perubahan)">Relapse/recycle (Kembali ke pola lama setelah usaha perubahan)</option>
+            </select>
+          </div>
+
+          <h4 style="font-size:16px; font-weight:800; color:#1e1b4b; margin-bottom:14px;">
+            <i class="fa-solid fa-shield-heart" style="color:var(--success);"></i> Faktor Protektif (F1–F10)
+          </h4>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">Skor: 0 = Kuat (Protektif) | 1 = Cukup | 2 = Lemah / Nihil</p>
+          <div id="container-prot-questions"></div>
+        </div>
+
+        <div class="bottom-action-bar">
+          <button class="btn-action btn-secondary" onclick="activateTab('tab-identitas')">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Identitas
+          </button>
+          <button class="btn-action btn-primary" onclick="recalculateScoring(); activateTab('tab-pathway');">
+            Lanjut ke Pathway Intervensi <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: PATHWAY INTERVENSI -->
+    <section id="tab-pathway" class="panel-view">
+      <div class="card-box">
+        <div class="card-header-wrap">
+          <div class="card-title">
+            <i class="fa-solid fa-timeline"></i>
+            Analisis Rantai Perilaku (Criminogenic Pathway)
+          </div>
+          <div class="card-desc">Kolom di bawah ini bersih tanpa isian baku. Tuliskan analisis sesuai temuan wawancara klien.</div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>1. Situasi Anteseden (Sebelum Kejadian)</label>
+            <textarea id="pw_situasi" class="form-input" placeholder="Contoh: Tekanan ekonomi mendadak serta desakan pergaulan kelompok sebaya yang mengonsumsi zat terlarang..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>2. Pemicu Langsung (Trigger)</label>
+            <textarea id="pw_trigger" class="form-input" placeholder="Contoh: Tawaran rekan untuk melakukan aksi pencurian dengan janji pembagian hasil secara instan..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>3. Pola Kognisi &amp; Rasionalisasi</label>
+            <textarea id="pw_cognition" class="form-input" placeholder="Contoh: Menganggap perbuatannya wajar karena merasa dalam kondisi terdesak dan tidak merugikan orang besar..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>4. Kondisi Emosi / Fisiologis</label>
+            <textarea id="pw_emotion" class="form-input" placeholder="Contoh: Kecemasan akut akibat beban keuangan serta dorongan agresif saat terpengaruh alkohol..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>5. Tindakan Konkret (Behavior)</label>
+            <textarea id="pw_behavior" class="form-input" placeholder="Contoh: Melakukan pembobolan toko bersama dua orang rekan tongkrongan pada malam hari..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>6. Konsekuensi Langsung (Immediate)</label>
+            <textarea id="pw_immediate" class="form-input" placeholder="Contoh: Memperoleh uang hasil kejahatan namun tertangkap aparat patroli sesaat setelah beraksi..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>7. Penguat Perilaku (Reinforcement)</label>
+            <textarea id="pw_reinforce" class="form-input" placeholder="Contoh: Pengakuan reputasi dari kelompok tongkrongan dan rasa kepuasan materi sesaat..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>8. Faktor Pemelihara Pola (Maintaining)</label>
+            <textarea id="pw_maintaining" class="form-input" placeholder="Contoh: Ketiadaan pekerjaan tetap dan lingkungan tempat tinggal yang permisif terhadap miras..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-top:20px;">
+          <label>9. Alternatif Respons Prososial (Adaptive Alternative)</label>
+          <textarea id="pw_alternative" class="form-input" placeholder="Contoh: Mengikuti bimbingan keterampilan teknis mandiri dan membuka komunikasi jujur dengan keluarga..."></textarea>
+        </div>
+
+        <div class="bottom-action-bar">
+          <button class="btn-action btn-secondary" onclick="activateTab('tab-kuesioner')">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Kuesioner
+          </button>
+          <button class="btn-action btn-primary" onclick="recalculateScoring(); activateTab('tab-rekap');">
+            Lanjut ke Rekap &amp; Sinkronisasi <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: REKAP -->
+    <section id="tab-rekap" class="panel-view">
+      <div class="card-box">
+        <div class="card-header-wrap">
+          <div class="card-title">
+            <i class="fa-solid fa-square-poll-vertical"></i>
+            Kalkulasi Skor Otomatis &amp; Pengiriman Database
+          </div>
+          <div class="card-desc">Rekap data otomatis. Seluruh kolom identitas dan dokumen PDF akan langsung disinkronkan ke Sheet <strong>HASIL</strong>.</div>
+        </div>
+
+        <div class="form-grid-4" style="margin-bottom: 28px;">
+          <div class="stat-display-card">
+            <div class="stat-display-num" id="disp_total_risk">0 / 16</div>
+            <div class="stat-display-label">Skor Risk Burden (R)</div>
+          </div>
+          <div class="stat-display-card">
+            <div class="stat-display-num" id="disp_mean_need">0.00</div>
+            <div class="stat-display-label">Mean Criminogenic Need (N)</div>
+          </div>
+          <div class="stat-display-card">
+            <div class="stat-display-num" id="disp_total_resp">0 / 20</div>
+            <div class="stat-display-label">Hambatan Responsivitas (P)</div>
+          </div>
+          <div class="stat-display-card">
+            <div class="stat-display-num" id="disp_risk_band" style="color:var(--success);">LOW</div>
+            <div class="stat-display-label">Provisional Risk Band</div>
+          </div>
+        </div>
+
+        <h4 style="font-size:16px; font-weight:800; color:#1e1b4b; margin-bottom:12px;">
+          Rincian 8 Domain Kebutuhan Dinamis (Central Eight)
+        </h4>
+        <div style="overflow-x:auto;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Domain Need</th>
+                <th>Rentang Kode</th>
+                <th>Total Nilai</th>
+                <th>Rerata Domain</th>
+                <th>Kategori Provisional</th>
+              </tr>
+            </thead>
+            <tbody id="table-body-needs"></tbody>
+          </table>
+        </div>
+
+        <!-- UNIFIED SUBMIT BANNER -->
+        <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 2px solid #86efac; border-radius: var(--radius-md); padding: 28px; margin-top: 32px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+            <div>
+              <h3 style="color:#15803d; font-size:18px; font-weight:800; display:flex; align-items:center; gap:10px;">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Simpan &amp; Kirim Hasil Assesment Ke SPREADSHEET
+              </h3>
+              <p style="font-size:13.5px; color:#166534; margin-top:4px;">
+                KLIK tombol ini untuk mengirim seluruh identitas lengkap &amp; dokumen PDF ke sheet <code>HASIL</code>, data akan <strong>DI RESET</strong>.
+              </p>
+            </div>
+
+            <button class="btn-action btn-success-large" id="btn-submit-main-p4" onclick="submitAndResetAll()" style="font-size:16.5px; padding:18px 36px;">
+              <i class="fa-solid fa-paper-plane"></i> Submit &amp; Kirim Data (Reset Form)
+            </button>
+          </div>
+        </div>
+
+        <div class="bottom-action-bar">
+          <button class="btn-action btn-secondary" onclick="activateTab('tab-pathway')">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Pathway
+          </button>
+          <button class="btn-action btn-primary" onclick="syncDataToPDFView(); activateTab('tab-pdf');">
+            Lihat Hasil Dokumen <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: DOKUMEN PDF -->
+    <section id="tab-pdf" class="panel-view">
+      <div class="card-box">
+        <div class="card-header-wrap">
+          <div class="card-title">
+            <i class="fa-solid fa-file-pdf"></i>
+            Preview Hasil Dokumen (PDF)
+          </div>
+          <div class="card-desc">Silahkan lihat/unduh dokumen hasil berbentuk PDF, Anda bisa menyesuaikannya dengan kebutuhan </div>
+        </div>
+
+        <!-- PANEL EDITOR PDF -->
+        <div class="pdf-editor-panel">
+          <div class="pdf-editor-title">
+            <i class="fa-solid fa-pen-to-square"></i> Revisi &amp; Kustomisasi Hasil PDF
+          </div>
+          <p class="pdf-editor-desc">
+            Anda dapat menyunting narasi formulasi, menambahkan catatan pemeriksa, atau memodifikasi rekomendasi di bawah ini sebelum mengunduh atau menyinkronkan berkas PDF.
+          </p>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label>Perihal / Judul Dokumen</label>
+              <input type="text" id="edit_pdf_perihal" class="form-input" value="LAPORAN ASESMEN RISIKO & FORMULASI KRIMINOGENIK (RNR-CA 2.0)" oninput="updatePDFFromEditor()" />
+            </div>
+            <div class="form-field">
+              <label>Catatan Asesor / Rekomendasi Khusus</label>
+              <input type="text" id="edit_pdf_rekomendasi" class="form-input" placeholder="Contoh: Klien direkomendasikan mengikuti program bimbingan kerja terstruktur..." oninput="updatePDFFromEditor()" />
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top:16px;">
+            <label>Naskah Naratif Formulasi Kasus (Dapat disunting bebas)</label>
+            <textarea id="edit_pdf_narasi" class="form-input" style="min-height:130px;" oninput="updatePDFFromEditor()"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:14px;">
+            <button class="btn-action btn-secondary" onclick="regenerateAutoNarrative()" style="padding:10px 20px; font-size:13.5px;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Reset Narasi!
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap; align-items:center;">
+          <!-- UNIFIED SUBMIT DARI PANEL 5 -->
+          <button class="btn-action btn-success-large" id="btn-submit-main-p5" onclick="submitAndResetAll()" style="font-size:16px; padding:18px 36px;">
+            <i class="fa-solid fa-paper-plane"></i> Submit &amp; Kirim ke Sheet HASIL (Reset Baru)
+          </button>
+          <button class="btn-action btn-danger" onclick="exportFormalPDF()" style="font-size:15.5px; padding:18px 30px;">
+            <i class="fa-solid fa-file-arrow-down"></i> Unduh PDF Format F4
+          </button>
+          <button class="btn-action btn-secondary" onclick="window.print()" style="font-size:15.5px; padding:18px 26px;">
+            <i class="fa-solid fa-print"></i> Cetak / Print
+          </button>
+        </div>
+
+        <!-- GENUINE F4 PDF PRINTABLE ROOT (PRECISE TABLE KOP) -->
+        <div id="printable-pdf-document">
+          <div class="watermark-confidential">RAHASIA</div>
+
+          <table class="table-kop">
+            <tr>
+              <td style="width: 50px;">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="24" height="24" rx="6" fill="#4f46e5"/>
+                  <path d="M7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12C17 14.7614 14.7614 17 12 17" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="12" cy="12" r="2" fill="white"/>
+                </svg>
+              </td>
+              <td style="padding-left: 12px;">
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:800; color:#1e1b4b; letter-spacing:-0.5px;">
+                  ASESMEN PSIKOLOGI DAN ANALISIS PROFIL KRIMINOGENIK
+                </div>
+                <div style="font-size:11px; font-weight:700; color:#4f46e5; text-transform:uppercase; letter-spacing:0.6px;">
+                  PSIKOLOGI - LEMBAGA PEMASYARAKATAN KELAS IIB SUMEDANG
+                </div>
+                <div style="font-size:10px; color:#64748b;">
+                  Criminogenic Needs Profiling, Risk Analysis &amp; Rehabilitation
+                </div>
+              </td>
+              <td style="width: 100px; text-align: right;">
+                <div style="border:2px solid #dc2626; color:#dc2626; font-size:11px; font-weight:900; letter-spacing:2px; padding:4px 10px; border-radius:4px; display:inline-block; background:#fef2f2;">
+                  RAHASIA
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <div class="doc-headline">
+            <h1 id="doc_headline_text">LAPORAN ASESMEN PSIKOLOGI &amp; ANALISIS KRIMINOGENIK</h1>
+            <p>Penelitian dan Assessment &bull; RNR-CA Methods </p>
+          </div>
+
+          <div class="doc-section-heading">I. IDENTITAS KLIEN</div>
+          <table class="doc-info-table">
+            <tr>
+              <td class="lbl">Nomor Asesmen</td>
+              <td class="sep">:</td>
+              <td class="val"><strong id="doc_no_asesmen">-</strong></td>
+            </tr>
+            <tr>
+              <td class="lbl">Nama / Inisial Klien</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_nama">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Tanggal Lahir</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_tgl_lahir">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Usia / Jenis Kelamin</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_usia_gender">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Pendidikan / Pekerjaan</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_pend_pekerjaan">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Status Perkawinan</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_kawin">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Status Hukum &amp; Pasal</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_hukum_pasal">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Putusan / Lama Pidana</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_putusan_lama">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Sisa Masa Pidana</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_sisa_pidana">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Riwayat PB/CB Sebelumnya</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_riwayat_pb">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Tanggal Pelaksanaan</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_tanggal">-</td>
+            </tr>
+          </table>
+
+          <div class="doc-section-heading">II. PROFIL RISIKO, NEEDS (KEBUTUHAN)&amp; RESPONSIVITAS</div>
+          <table style="width:100%; border-collapse:collapse; margin-bottom:12px; position:relative; z-index:2;">
+            <tr>
+              <td style="width:33%; padding-right:6px;">
+                <div style="border:1px solid #cbd5e1; padding:8px 10px; border-radius:6px; background:#f8fafc; font-size:11px;">
+                  <strong>Provisional Risk Band:</strong><br />
+                  <span id="doc_risk_band" style="font-weight:800; color:#b91c1c; font-size:13px;">LOW</span><br />
+                  <small>Skor Risk Burden: <span id="doc_risk_val">0</span> / 16</small>
+                </div>
+              </td>
+              <td style="width:34%; padding:0 3px;">
+                <div style="border:1px solid #cbd5e1; padding:8px 10px; border-radius:6px; background:#f8fafc; font-size:11px;">
+                  <strong>Dynamic Need Mean:</strong><br />
+                  <span id="doc_need_mean" style="font-weight:800; font-size:13px;">0.00</span><br />
+                  <small>Fokus: <span id="doc_need_prio">-</span></small>
+                </div>
+              </td>
+              <td style="width:33%; padding-left:6px;">
+                <div style="border:1px solid #cbd5e1; padding:8px 10px; border-radius:6px; background:#f8fafc; font-size:11px;">
+                  <strong>Hambatan Responsivitas:</strong><br />
+                  <span id="doc_resp_val" style="font-weight:800; font-size:13px;">0</span> / 20<br />
+                  <small>Fase Kesiapan: <span id="doc_stage_name">-</span></small>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <div class="doc-section-heading">III. FORMULASI KASUS INTEGRATIF (CASE FORMULATION)</div>
+          <div class="doc-narrative-box" id="doc_narrative_full">
+            Naskah formulasi kasus terstruktur akan ditampilkan di sini.
+          </div>
+
+          <div id="doc_custom_rekomendasi_box" style="display:none; margin-bottom:12px; padding:8px 12px; background:#f8fafc; border-left:4px solid #4f46e5; border-radius:4px; font-size:11.5px; position:relative; z-index:2;">
+            <strong>Catatan / Rekomendasi Tambahan Asesor:</strong> <span id="doc_custom_rekomendasi_val">-</span>
+          </div>
+
+          <div class="doc-section-heading">IV. ANALISIS RANTAI PERILAKU KRIMINOGENIK (PATHWAY CHAIN)</div>
+          <table class="doc-info-table">
+            <tr>
+              <td class="lbl">Pemicu Langsung (Trigger)</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_pw_trigger">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Kognisi &amp; Pembenaran</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_pw_cognition">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Faktor Pemelihara Pola</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_pw_maintain">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Alternatif Respons Prososial</td>
+              <td class="sep">:</td>
+              <td class="val" id="doc_pw_alt">-</td>
+            </tr>
+          </table>
+
+          <table class="doc-signature-block">
+            <tr>
+              <td style="width: 50%;">
+                <p>Mengetahui,</p>
+                <p><strong>KPLP</strong></p>
+                <div style="height: 50px;"></div>
+                <p><strong>(....................................................)</strong></p>
+                <p>NIP.</p>
+              </td>
+              <td style="width: 50%;">
+                <p id="doc_sign_date_loc">Ditetapkan, 10 September 2026</p>
+                <p><strong>Pemeriksa</strong></p>
+                <div style="height: 50px;"></div>
+                <p><strong id="doc_sign_asesor_name">(Nama Asesor)</strong></p>
+                <p>ASESOR</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <div id="status-toast">
+    <i class="fa-solid fa-circle-check" style="color:#22c55e; font-size:20px;"></i>
+    <span id="toast-text">Notifikasi</span>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       SESSION MANAGEMENT (120 MENIT ANTI-REFRESH)
+       ========================================================================== */
+    const SESSION_TIMEOUT_MS = 120 * 60 * 1000;
+
+    function checkActiveSession() {
+      const savedUser = localStorage.getItem('rnr_session_user');
+      const savedTime = localStorage.getItem('rnr_session_time');
+
+      if (savedUser && savedTime) {
+        const elapsed = Date.now() - parseInt(savedTime, 10);
+        if (elapsed < SESSION_TIMEOUT_MS) {
+          document.getElementById('login-screen').style.display = 'none';
+          document.getElementById('header-user-display').innerText = savedUser;
+          if (document.getElementById('klien_asesor')) {
+            document.getElementById('klien_asesor').placeholder = savedUser;
+          }
+          return true;
+        } else {
+          localStorage.removeItem('rnr_session_user');
+          localStorage.removeItem('rnr_session_time');
+        }
+      }
+      return false;
+    }
+
+    function saveActiveSession(username) {
+      localStorage.setItem('rnr_session_user', username);
+      localStorage.setItem('rnr_session_time', Date.now().toString());
+      document.getElementById('header-user-display').innerText = username;
+      if (document.getElementById('klien_asesor')) {
+        document.getElementById('klien_asesor').placeholder = username;
+      }
+    }
+
+    /* LOCAL USER CACHE */
+    function saveUserToLocalCache(username, password) {
+      let users = {};
+      try {
+        users = JSON.parse(localStorage.getItem('rnr_cached_users') || '{}');
+      } catch (e) {
+        users = {};
+      }
+      users[username.trim().toLowerCase()] = {
+        nama: username.trim(),
+        pass: String(password).trim()
+      };
+      localStorage.setItem('rnr_cached_users', JSON.stringify(users));
+    }
+
+    function checkLocalUserCache(username, password) {
+      try {
+        const users = JSON.parse(localStorage.getItem('rnr_cached_users') || '{}');
+        const record = users[username.trim().toLowerCase()];
+        if (record && record.pass === String(password).trim()) {
+          return record.nama;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    /* AUTH CONTROLLER */
+    function switchAuthTab(tab) {
+      const btnLogin = document.getElementById('btn-tab-login');
+      const btnReg = document.getElementById('btn-tab-register');
+      const formLogin = document.getElementById('login-form');
+      const formReg = document.getElementById('register-form');
+
+      if (tab === 'login') {
+        btnLogin.classList.add('active');
+        btnReg.classList.remove('active');
+        formLogin.style.display = 'block';
+        formReg.style.display = 'none';
+      } else {
+        btnReg.classList.add('active');
+        btnLogin.classList.remove('active');
+        formReg.style.display = 'block';
+        formLogin.style.display = 'none';
+      }
+      document.getElementById('login-error-text').style.display = 'none';
+      document.getElementById('reg-error-text').style.display = 'none';
+    }
+
+    function completeLoginSuccess(username) {
+      saveActiveSession(username);
+      const scr = document.getElementById('login-screen');
+      scr.style.opacity = '0';
+      setTimeout(() => { scr.style.display = 'none'; }, 350);
+      showToast('Selamat datang, ' + username + '! Sesi Anda aktif selama 120 menit.');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const u = document.getElementById('input-username').value.trim();
+      const p = document.getElementById('input-password').value.trim();
+      const err = document.getElementById('login-error-text');
+      const btn = document.getElementById('btn-submit-login');
+
+      err.style.display = 'none';
+
+      if (u.toLowerCase() === 'trial' && p === '4321') {
+        completeLoginSuccess('Trial');
+        return;
+      }
+
+      const cachedName = checkLocalUserCache(u, p);
+      if (cachedName) {
+        completeLoginSuccess(cachedName);
+        return;
+      }
+
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa Database...';
+      btn.disabled = true;
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Platform';
+            btn.disabled = false;
+            if (res.success) {
+              saveUserToLocalCache(res.nama, p);
+              completeLoginSuccess(res.nama);
+            } else {
+              err.innerText = res.message || 'Nama Pengguna atau Kata Sandi salah!';
+              err.style.display = 'block';
+            }
+          })
+          .withFailureHandler(function(errObj) {
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Platform';
+            btn.disabled = false;
+            err.innerText = 'Koneksi database gagal: ' + errObj;
+            err.style.display = 'block';
+          })
+          .verifyUserLogin(u, p);
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Platform';
+        btn.disabled = false;
+        saveUserToLocalCache(u, p);
+        completeLoginSuccess(u);
+      }
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const nama = document.getElementById('reg-nama').value.trim();
+      const instansi = document.getElementById('reg-instansi').value.trim();
+      const pass = document.getElementById('reg-password').value.trim();
+      const confirmPass = document.getElementById('reg-confirm-password').value.trim();
+      const err = document.getElementById('reg-error-text');
+      const btn = document.getElementById('btn-submit-reg');
+
+      if (pass !== confirmPass) {
+        err.innerText = 'Konfirmasi kata sandi tidak cocok!';
+        err.style.display = 'block';
+        return;
+      }
+
+      err.style.display = 'none';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mendaftarkan Akun...';
+      btn.disabled = true;
+
+      const userData = { nama: nama, instansi: instansi, password: pass };
+      saveUserToLocalCache(nama, pass);
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Simpan &amp; Daftar User';
+            btn.disabled = false;
+            if (res.success) {
+              completeLoginSuccess(res.nama || nama);
+            } else {
+              err.innerText = 'Gagal mendaftar: ' + res.error;
+              err.style.display = 'block';
+            }
+          })
+          .withFailureHandler(function(errObj) {
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Simpan &amp; Daftar User';
+            btn.disabled = false;
+            completeLoginSuccess(nama);
+          })
+          .registerNewUser(userData);
+      } else {
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Simpan &amp; Daftar User';
+          btn.disabled = false;
+          completeLoginSuccess(nama);
+        }, 800);
+      }
+    }
+
+    function handleLogout() {
+      if (confirm('Keluar dari sesi asesmen?')) {
+        localStorage.removeItem('rnr_session_user');
+        localStorage.removeItem('rnr_session_time');
+        const scr = document.getElementById('login-screen');
+        scr.style.display = 'flex';
+        setTimeout(() => { scr.style.opacity = '1'; }, 10);
+        document.getElementById('input-password').value = '';
+        switchAuthTab('login');
+      }
+    }
+
+    /* UMUR OTOMATIS */
+    function calculateAgeFromDOB() {
+      const dobVal = document.getElementById('klien_tgl_lahir').value;
+      const ageInput = document.getElementById('klien_usia');
+      if (!dobVal) {
+        ageInput.value = '';
+        return;
+      }
+
+      const birthDate = new Date(dobVal);
+      const today = new Date();
+
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
+      let days = today.getDate() - birthDate.getDate();
+
+      if (days < 0) {
+        months--;
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      if (years < 0) {
+        ageInput.value = 'Tanggal lahir melebihi hari ini';
+        return;
+      }
+
+      ageInput.value = `${years} Tahun ${months} Bulan`;
+    }
+
+    /* ==========================================================================
+       RESET FORMULIR TOTAL (SIAP UNTUK DATA BARU)
+       ========================================================================== */
+    function resetEntireForm() {
+      // 1. Reset Identitas Klien
+      const textIds = [
+        'klien_no_asesmen', 'klien_nama', 'klien_tgl_lahir', 'klien_usia',
+        'klien_pendidikan', 'klien_pekerjaan', 'klien_status_hukum',
+        'klien_pasal', 'klien_putusan', 'klien_lama_pidana',
+        'klien_sisa_pidana', 'klien_riwayat_pb'
+      ];
+      textIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      const gender = document.getElementById('klien_gender');
+      if (gender) gender.selectedIndex = 0;
+      const kawin = document.getElementById('klien_kawin');
+      if (kawin) kawin.selectedIndex = 0;
+
+      document.getElementById('klien_tanggal').value = new Date().toISOString().split('T')[0];
+
+      const currentUser = localStorage.getItem('rnr_session_user') || 'Trial';
+      const asesorEl = document.getElementById('klien_asesor');
+      if (asesorEl) {
+        asesorEl.value = '';
+        asesorEl.placeholder = currentUser;
+      }
+
+      // 2. Reset Kuesioner (Semua radio kembali ke skor 0)
+      document.querySelectorAll('.radio-hidden[value="0"]').forEach(r => {
+        r.checked = true;
+      });
+
+      // Reset Safety Flags
+      for (let i = 1; i <= 5; i++) {
+        const sf = document.getElementById('sf_' + i);
+        if (sf) sf.checked = false;
+      }
+      const sfStatus = document.getElementById('safety_status_select');
+      if (sfStatus) sfStatus.selectedIndex = 0;
+
+      const stage = document.getElementById('stage_select');
+      if (stage) stage.value = 'Preparation (Ada niat dan rencana konkret)';
+
+      // 3. Reset Pathway Intervensi
+      const pwIds = [
+        'pw_situasi', 'pw_trigger', 'pw_cognition', 'pw_emotion',
+        'pw_behavior', 'pw_immediate', 'pw_reinforce', 'pw_maintaining',
+        'pw_alternative'
+      ];
+      pwIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      // 4. Reset Editor PDF
+      const recEl = document.getElementById('edit_pdf_rekomendasi');
+      if (recEl) recEl.value = '';
+      const narasiEl = document.getElementById('edit_pdf_narasi');
+      if (narasiEl) narasiEl.value = '';
+
+      // 5. Hitung ulang skor ke angka 0
+      recalculateScoring();
+
+      // 6. Alihkan tab kembali ke Tab 1 (Identitas)
+      activateTab('tab-identitas');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* DATA ASESMEN RNR */
+    const riskData = [
+      { id: 'R1', d: 'Riwayat Kriminal', s: 'Usia Onset', q: 'Kapan pertama kali Anda melakukan tindakan yang melanggar hukum? Apa yang terjadi?', a: '0 = Tidak ada/sekali tanpa pola; 1 = Onset relatif awal; 2 = Onset dini & berulang.' },
+      { id: 'R2', d: 'Riwayat Kriminal', s: 'Frekuensi', q: 'Sebelum perkara sekarang, berapa kali Anda pernah terlibat perkara atau pelanggaran?', a: '0 = Tidak ada/sekali; 1 = Beberapa kejadian terbatas; 2 = Berulang & berpola.' },
+      { id: 'R3', d: 'Riwayat Kriminal', s: 'Eskalasi', q: 'Apakah frekuensi atau keparahan tindakan meningkat dari waktu ke waktu?', a: '0 = Tidak ada; 1 = Sebagian/meragukan; 2 = Jelas meningkat.' },
+      { id: 'R4', d: 'Riwayat Kriminal', s: 'Kegagalan Intervensi', q: 'Apakah pernah mengikuti pembinaan/rehabilitasi/PB/CB sebelumnya? Apa dampaknya?', a: '0 = Perubahan bertahan; 1 = Kesulitan bertahan; 2 = Berulang kali gagal.' },
+      { id: 'R5', d: 'Institusional', s: 'Tata Tertib', q: 'Bagaimana riwayat kepatuhan terhadap tata tertib selama di lapas/rutan?', a: '0 = Konsisten patuh; 1 = Pelanggaran sesekali; 2 = Pelanggaran berulang/serius.' },
+      { id: 'R6', d: 'Institusional', s: 'Agresi', q: 'Pernahkah konflik di lapas/rutan berujung ancaman, intimidasi, atau kekerasan?', a: '0 = Tidak ada; 1 = Agresi verbal terbatas; 2 = Kekerasan berulang/serius.' },
+      { id: 'R7', d: 'Institusional', s: 'Konflik Rekan', q: 'Apa yang biasanya Anda lakukan ketika berselisih dengan orang lain di hunian?', a: '0 = Penyelesaian adaptif; 1 = Kadang kehilangan kontrol; 2 = Berujung ancaman/agresi.' },
+      { id: 'R8', d: 'Institusional', s: 'Otoritas', q: 'Bagaimana Anda merespons perintah atau aturan petugas yang tidak disukai?', a: '0 = Mampu berdialog & taat; 1 = Sesekali menolak; 2 = Pola perlawanan/oposisi.' }
+    ];
+
+    const needDomainsConfig = [
+      { key: 'ANP', name: 'Antisocial Personality Pattern', items: ['N1','N2','N3','N4'] },
+      { key: 'ANC', name: 'Antisocial Cognition', items: ['N5','N6','N7','N8'] },
+      { key: 'ANA', name: 'Antisocial Associates', items: ['N9','N10','N11','N12'] },
+      { key: 'FAM', name: 'Family / Marital', items: ['N13','N14','N15','N16'] },
+      { key: 'SCH', name: 'School / Work', items: ['N17','N18','N19','N20'] },
+      { key: 'SUB', name: 'Substance Use', items: ['N21','N22','N23','N24'] },
+      { key: 'LEI', name: 'Leisure / Recreation', items: ['N25','N26','N27','N28'] },
+      { key: 'HIS', name: 'Antisocial History Context', items: ['N29','N30','N31','N32'] }
+    ];
+
+    const needData = [
+      { id: 'N1', d: 'Antisocial Personality', s: 'Impulsivitas', q: 'Apakah Anda sering melakukan sesuatu sebelum memikirkan akibatnya?', a: '0 = Jarang; 1 = Kadang impulsif; 2 = Impulsivitas konsisten bermasalah.' },
+      { id: 'N2', d: 'Antisocial Personality', s: 'Regulasi Emosi', q: 'Apa yang terjadi ketika Anda sangat marah atau tersinggung?', a: '0 = Mampu mengendalikan; 1 = Kadang lepas kendali; 2 = Berujung tindakan merugikan.' },
+      { id: 'N3', d: 'Antisocial Personality', s: 'Sensation Seeking', q: 'Seberapa penting bagi Anda sensasi risiko atau tantangan bahaya?', a: '0 = Tidak dominan; 1 = Cukup mencari stimulasi; 2 = Mendorong perilaku kejahatan.' },
+      { id: 'N4', d: 'Antisocial Personality', s: 'Tanggung Jawab', q: 'Ketika keputusan Anda menimbulkan masalah, apa yang Anda lakukan?', a: '0 = Mengakui & memperbaiki; 1 = Sebagian menyalahkan; 2 = Lari dari tanggung jawab.' },
+      { id: 'N5', d: 'Antisocial Cognition', s: 'Pembenaran Kriminal', q: 'Apakah ada kondisi tertentu yang membuat kejahatan wajar dibenarkan?', a: '0 = Tidak membenarkan; 1 = Dibenarkan saat terdesak; 2 = Kriminalitas wajar/diperlukan.' },
+      { id: 'N6', d: 'Antisocial Cognition', s: 'Sikap Aturan', q: 'Bagaimana pandangan Anda terhadap fungsi hukum di masyarakat?', a: '0 = Mengakui aturan; 1 = Skeptis namun patuh; 2 = Menganggap hukum tidak berlaku bagi diri.' },
+      { id: 'N7', d: 'Antisocial Cognition', s: 'Victim Blaming', q: 'Seberapa jauh Anda memandang korban ikut bersalah atas tindak pidana?', a: '0 = Tanggung jawab pribadi; 1 = Sebagian salahkan korban; 2 = Korban disalahkan mutlak.' },
+      { id: 'N8', d: 'Antisocial Cognition', s: 'Minimization', q: 'Seberapa serius dampak tindak pidana Anda terhadap korban?', a: '0 = Mengakui dampak nyata; 1 = Mengecilkan dampak; 2 = Menolak bahwa korban dirugikan.' },
+      { id: 'N9', d: 'Antisocial Associates', s: 'Teman Kriminal', q: 'Siapa kawan terdekat Anda dan bagaimana riwayat pergaulan mereka?', a: '0 = Dominan prososial; 1 = Campuran; 2 = Dominan berstatus kriminal/penyalahguna.' },
+      { id: 'N10', d: 'Antisocial Associates', s: 'Penguatan Rekan', q: 'Bagaimana respons kelompok kawan saat Anda melanggar hukum?', a: '0 = Menolak/menghalangi; 1 = Netral; 2 = Mendorong & mengapresiasi.' },
+      { id: 'N11', d: 'Antisocial Associates', s: 'Lingkungan Bahaya', q: 'Jika kembali ke tongkrongan lama, apa yang kemungkinan terjadi?', a: '0 = Mendukung tobat; 1 = Pengaruh beragam; 2 = Sangat mendorong pola lama/zat.' },
+      { id: 'N12', d: 'Antisocial Associates', s: 'Figur Positif', q: 'Siapa figur sahabat yang membantu Anda menjauhi jerat hukum?', a: '0 = Ada beberapa figur kuat; 1 = Ada namun terbatas; 2 = Tidak ada sama sekali.' },
+      { id: 'N13', d: 'Family / Marital', s: 'Dukungan Keluarga', q: 'Siapa keluarga yang paling mendukung Anda pasca bebas?', a: '0 = Sangat kuat & konkret; 1 = Tidak konsisten; 2 = Relasi sangat bermasalah/nihil.' },
+      { id: 'N14', d: 'Family / Marital', s: 'Konflik Rumah', q: 'Seberapa sering perselisihan keluarga atau pasangan terjadi?', a: '0 = Rendah/harmonis; 1 = Sedang/fluktuatif; 2 = Kronis/kekerasan fisik.' },
+      { id: 'N15', d: 'Family / Marital', s: 'Monitoring', q: 'Apakah keluarga memiliki rencana konkret mengawasi rutinitas Anda?', a: '0 = Rencana nyata; 1 = Belum jelas; 2 = Tidak ada kesiapan pengawasan.' },
+      { id: 'N16', d: 'Family / Marital', s: 'Relasi Pasangan', q: 'Apakah pasangan hidup Anda mendukung kehidupan prososial?', a: '0 = Jelas prososial; 1 = Sikap ambivalen; 2 = Pasangan sumber pemicu tindak pidana.' },
+      { id: 'N17', d: 'School / Work', s: 'Pendidikan', q: 'Bagaimana pengalaman sekolah Anda dan kaitannya dengan masalah disiplin?', a: '0 = Stabil/adaptif; 1 = Ada masalah ringan; 2 = Drop out karena kasus perilaku.' },
+      { id: 'N18', d: 'School / Work', s: 'Riwayat Kerja', q: 'Bagaimana riwayat pekerjaan sebelum masuk ke rutan/lapas?', a: '0 = Bekerja stabil & halal; 1 = Sering menganggur; 2 = Pengangguran kronis/penghasilan ilegal.' },
+      { id: 'N19', d: 'School / Work', s: 'Keahlian Legal', q: 'Keahlian halal apa yang Anda kuasai untuk mencari nafkah nanti?', a: '0 = Keahlian ada & teruji; 1 = Sangat terbatas; 2 = Tidak memiliki keterampilan legal.' },
+      { id: 'N20', d: 'School / Work', s: 'Beban Finansial', q: 'Masalah ekonomi apa yang akan dihadapi dan bagaimana jalan keluarnya?', a: '0 = Rencana realistis; 1 = Ada tekanan namun ada solusi; 2 = Tekanan berat tanpa solusi halal.' },
+      { id: 'N21', d: 'Substance Use', s: 'Pola Zat', q: 'Apakah pernah menggunakan narkoba/alkohol secara adiktif?', a: '0 = Tidak ada masalah; 1 = Sesekali rekreasional; 2 = Ketergantungan berat/gangguan fungsi.' },
+      { id: 'N22', d: 'Substance Use', s: 'Kaitan Kejahatan', q: 'Apakah zat dikonsumsi sesaat sebelum atau saat melakukan tindak pidana?', a: '0 = Tidak terkait; 1 = Hubungan tidak langsung; 2 = Pemicu langsung kejadian perkara.' },
+      { id: 'N23', d: 'Substance Use', s: 'Craving Relapse', q: 'Seberapa kuat dorongan menggunakan kembali saat Anda merasa tertekan?', a: '0 = Tidak ada riwayat; 1 = Cukup dapat dikendalikan; 2 = Kuat dan sulit ditahan.' },
+      { id: 'N24', d: 'Substance Use', s: 'Jaringan Pemakai', q: 'Apakah Anda masih terhubung dengan kelompok rekan pemakai zat?', a: '0 = Tidak ada kontak; 1 = Ada kontak tapi dihindari; 2 = Terhubung erat & sulit putus.' },
+      { id: 'N25', d: 'Leisure / Recreation', s: 'Waktu Luang', q: 'Apa yang biasanya Anda lakukan jika memiliki banyak waktu kosong?', a: '0 = Kegiatan positif/produktif; 1 = Tanpa arah; 2 = Terlibat nongkrong/geng berisiko.' },
+      { id: 'N26', d: 'Leisure / Recreation', s: 'Aktivitas Positif', q: 'Apakah memiliki hobi atau komunitas yang mempertemukan dengan orang baik?', a: '0 = Rutin & positif; 1 = Kadang kala; 2 = Tidak ada sama sekali.' },
+      { id: 'N27', d: 'Leisure / Recreation', s: 'Kebosanan', q: 'Apa yang Anda lakukan saat merasakan rasa bosan atau sepi?', a: '0 = Koping adaptif; 1 = Kadang berisiko; 2 = Langsung memicu pelarian negatif/zat.' },
+      { id: 'N28', d: 'Leisure / Recreation', s: 'Jadwal Harian', q: 'Bagaimana Anda mengatur jadwal kegiatan harian Anda pasca bebas?', a: '0 = Rapi & produktif; 1 = Sebagian teratur; 2 = Acak dan rentan godaan pelanggaran.' },
+      { id: 'N29', d: 'Antisocial History', s: 'Kemiripan Modus', q: 'Apakah tindak pidana saat ini memiliki kesamaan pola dengan perkara terdahulu?', a: '0 = Perkara pertama / berbeda; 1 = Mirip sebagian; 2 = Pola dan modus berulang.' },
+      { id: 'N30', d: 'Antisocial History', s: 'Konteks Berulang', q: 'Apakah ada pemicu berulang setiap kali bermasalah (uang, wanita, miras)?', a: '0 = Tidak ada pola; 1 = Sebagian berulang; 2 = Selalu dipicu oleh konteks yang sama.' },
+      { id: 'N31', d: 'Antisocial History', s: 'Efek Jera', q: 'Setelah menerima sanksi hukum di masa lalu, perubahan apa yang nyata?', a: '0 = Perubahan nyata; 1 = Perubahan sementara; 2 = Segera mengulangi kembali.' },
+      { id: 'N32', d: 'Antisocial History', s: 'Identitas Kriminal', q: 'Seberapa besar nama atau status di dunia kejahatan membanggakan Anda?', a: '0 = Menyesali / malu; 1 = Merasa biasa saja; 2 = Merasa bangga dengan reputasi preman.' }
+    ];
+
+    const respData = [
+      { id: 'P1', a: 'Literasi Fungsional', q: 'Kemampuan membaca dan memahami teks bimbingan sederhana.', h: '0 = Lancar; 1 = Terbatas; 2 = Sangat terbatas.' },
+      { id: 'P2', a: 'Pemahaman Instruksi', q: 'Kemampuan menyerap arahan atau tahapan tugas bimbingan.', h: '0 = Baik; 1 = Perlu pengulangan; 2 = Perlu peragaan visual.' },
+      { id: 'P3', a: 'Problem Solving', q: 'Cara menghadapi permasalahan baru tanpa melanggar hukum.', h: '0 = Sistematis; 1 = Kadang buntu; 2 = Sangat impulsif/agresif.' },
+      { id: 'P4', a: 'Abstraksi Berpikir', q: 'Pemahaman mengenai hubungan sebab-akibat jangka panjang.', h: '0 = Baik; 1 = Sedang; 2 = Sangat konkret/kaku.' },
+      { id: 'P5', a: 'Atensi Konsentrasi', q: 'Kemampuan memusatkan perhatian selama sesi pembimbingan.', h: '0 = Sangat fokus; 1 = Mudah teralihkan; 2 = Sulit fokus.' },
+      { id: 'P6', a: 'Regulasi Emosi', q: 'Pengendalian kestabilan emosi saat berbicara hal sensitif.', h: '0 = Tenang; 1 = Agak tegang; 2 = Labil/meledak-ledak.' },
+      { id: 'P7', a: 'Respons Feedback', q: 'Sikap ketika menerima teguran atau koreksi dari petugas.', h: '0 = Terbuka; 1 = Defensif tapi patuh; 2 = Melawan/membangkang.' },
+      { id: 'P8', a: 'Motivasi Diri', q: 'Kemauan internal untuk memperbaiki kesalahan masa lalu.', h: '0 = Kuat; 1 = Ambivalen/ragu; 2 = Apatis/tidak peduli.' },
+      { id: 'P9', a: 'Engagement Program', q: 'Tingkat keaktifan menghadiri bimbingan di lapas/bapas.', h: '0 = Hadir teratur; 1 = Perlu dorongan; 2 = Enggan hadir.' },
+      { id: 'P10', a: 'Bahasa Komunikasi', q: 'Kesesuaian bahasa Indonesia formal dalam sesi konseling.', h: '0 = Tanpa hambatan; 1 = Terbatas dialek lokal; 2 = Butuh penerjemah.' }
+    ];
+
+    const clinData = [
+      { id: 'C1', a: 'Depresi Mayor', q: 'Rasa murung berkepanjangan, putus asa, dan kehilangan nafsu hidup.' },
+      { id: 'C2', a: 'Kecemasan Parah', q: 'Ketakutan irasional, serangan panik, atau palpitasi jantung berulang.' },
+      { id: 'C3', a: 'Psikotik / Realitas', q: 'Halusinasi suara/penglihatan atau keyakinan waham yang tak realistis.' },
+      { id: 'C4', a: 'Trauma Masa Lalu', q: 'Kilasan memori traumatik akibat kekerasan atau penyiksaan masa lalu.' },
+      { id: 'C5', a: 'Penurunan Kognitif', q: 'Dugaan cedera otak, penurunan daya ingat berat, atau disorientasi tempat.' },
+      { id: 'C6', a: 'Self-Harm / Suisid', q: 'Goresan luka buatan di tubuh atau pikiran mengakhiri hidup.' },
+      { id: 'C7', a: 'Agresi Akut', q: 'Ancaman kekerasan terbuka yang berisiko mencederai tahanan lain/petugas.' }
+    ];
+
+    const protData = [
+      { id: 'F1', f: 'Dukungan Keluarga', i: 'Keluarga inti menerima dan menyediakan tempat tinggal yang layak.' },
+      { id: 'F2', f: 'Sahabat Prososial', i: 'Memiliki sahabat taat hukum yang siap membimbing hidup bermasyarakat.' },
+      { id: 'F3', f: 'Pekerjaan Legal', i: 'Tersedia peluang kerja legal atau usaha keluarga yang sudah menanti.' },
+      { id: 'F4', f: 'Keterampilan Nyata', i: 'Menguasai keterampilan teknik atau pertukangan yang diminati pasar.' },
+      { id: 'F5', f: 'Tujuan Hidup', i: 'Memiliki cita-cita terarah demi masa depan anak atau keluarga tercinta.' },
+      { id: 'F6', f: 'Koping Adaptif', i: 'Mampu menenangkan pikiran dengan berdoa atau konsultasi saat tertekan.' },
+      { id: 'F7', f: 'Kontrol Emosi', i: 'Mampu meredam amarah tanpa harus melakukan kontak fisik/memukul.' },
+      { id: 'F8', f: 'Pemecahan Masalah', i: 'Terbiasa menimbang risiko sebelum mengambil suatu keputusan.' },
+      { id: 'F9', f: 'Motivasi Spritual', i: 'Memiliki komitmen spiritual atau keagamaan untuk bertaubat.' },
+      { id: 'F10', f: 'Kepatuhan Program', i: 'Rekam jejak bimbingan pembinaan di rutan menunjukkan kepatuhan tinggi.' }
+    ];
+
+    function initApp() {
+      checkActiveSession();
+      document.getElementById('klien_tanggal').value = new Date().toISOString().split('T')[0];
+
+      document.getElementById('container-risk-questions').innerHTML = riskData.map(it => renderQuestionItem(it.id, it.d + ' • ' + it.s, it.q, it.a)).join('');
+      document.getElementById('container-need-questions').innerHTML = needData.map(it => renderQuestionItem(it.id, it.d + ' • ' + it.s, it.q, it.a)).join('');
+      document.getElementById('container-resp-questions').innerHTML = respData.map(it => renderQuestionItem(it.id, it.a, it.q, it.h)).join('');
+      document.getElementById('container-clin-questions').innerHTML = clinData.map(it => renderQuestionItem(it.id, it.a, it.q, '0 = Negatif; 1 = Observasi Lanjutan; 2 = Gejala Signifikan.')).join('');
+      document.getElementById('container-prot-questions').innerHTML = protData.map(it => renderQuestionItem(it.id, it.f, it.i, '0 = Kuat (Protektif); 1 = Cukup; 2 = Lemah/Nihil.')).join('');
+
+      recalculateScoring();
+    }
+
+    function renderQuestionItem(code, domain, question, anchor) {
+      return `
+        <div class="question-card">
+          <div class="question-meta">
+            <span class="code-badge">${code}</span>
+            <span class="domain-badge">${domain}</span>
+          </div>
+          <div class="question-text">${question}</div>
+          <div class="question-guide"><strong>Anchor Penilaian:</strong> ${anchor}</div>
+          <div class="score-group-selector">
+            <input type="radio" name="score_${code}" id="${code}_0" value="0" class="radio-hidden" checked onchange="recalculateScoring()">
+            <label for="${code}_0" class="score-label-btn">0 - Adaptif / Rendah</label>
+
+            <input type="radio" name="score_${code}" id="${code}_1" value="1" class="radio-hidden" onchange="recalculateScoring()">
+            <label for="${code}_1" class="score-label-btn">1 - Sedang / Terbatas</label>
+
+            <input type="radio" name="score_${code}" id="${code}_2" value="2" class="radio-hidden" onchange="recalculateScoring()">
+            <label for="${code}_2" class="score-label-btn">2 - Tinggi / Bermasalah</label>
+          </div>
+        </div>
+      `;
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+
+      const btn = Array.from(document.querySelectorAll('.nav-tab-btn')).find(b => b.getAttribute('onclick')?.includes(tabId));
+      if (btn) btn.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchQuestionSubTab(boxId) {
+      document.querySelectorAll('.subtab-panel').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.subtab-pill').forEach(b => b.classList.remove('active'));
+
+      const box = document.getElementById(boxId);
+      if (box) box.style.display = 'block';
+
+      const pill = Array.from(document.querySelectorAll('.subtab-pill')).find(p => p.getAttribute('onclick')?.includes(boxId));
+      if (pill) pill.classList.add('active');
+    }
+
+    function getScoreVal(id) {
+      const el = document.querySelector(`input[name="score_${id}"]:checked`);
+      return el ? parseInt(el.value, 10) : 0;
+    }
+
+    function recalculateScoring() {
+      let sumRisk = 0;
+      riskData.forEach(item => { sumRisk += getScoreVal(item.id); });
+      document.getElementById('disp_total_risk').innerText = `${sumRisk} / 16`;
+
+      let grandNeedSum = 0;
+      let highCount = 0;
+      const domainResults = [];
+      let tBody = '';
+
+      needDomainsConfig.forEach(dom => {
+        let dSum = 0;
+        dom.items.forEach(c => { dSum += getScoreVal(c); });
+        const dMean = dSum / dom.items.length;
+        grandNeedSum += dSum;
+
+        let category = 'Rendah';
+        let pillClass = 'pill-green';
+        if (dMean >= 1.67) {
+          category = 'Tinggi';
+          pillClass = 'pill-red';
+          highCount++;
+        } else if (dMean >= 1.00) {
+          category = 'Sedang';
+          pillClass = 'pill-yellow';
+        }
+
+        domainResults.push({ name: dom.name, mean: dMean.toFixed(2), cat: category });
+
+        tBody += `
+          <tr>
+            <td><strong>${dom.name}</strong></td>
+            <td>${dom.items[0]} – ${dom.items[dom.items.length - 1]}</td>
+            <td><strong>${dSum}</strong></td>
+            <td><strong>${dMean.toFixed(2)}</strong></td>
+            <td><span class="badge-pill ${pillClass}">${category}</span></td>
+          </tr>
+        `;
+      });
+      document.getElementById('table-body-needs').innerHTML = tBody;
+
+      const grandMean = (grandNeedSum / needData.length).toFixed(2);
+      document.getElementById('disp_mean_need').innerText = grandMean;
+
+      let sumResp = 0;
+      respData.forEach(item => { sumResp += getScoreVal(item.id); });
+      document.getElementById('disp_total_resp').innerText = `${sumResp} / 20`;
+
+      let riskBand = 'LOW';
+      let bColor = 'var(--success)';
+      if (sumRisk >= 11 && highCount >= 3) {
+        riskBand = 'HIGH';
+        bColor = 'var(--danger)';
+      } else if (sumRisk >= 6 || highCount >= 1) {
+        riskBand = 'MODERATE';
+        bColor = 'var(--warning)';
+      }
+
+      const badge = document.getElementById('disp_risk_band');
+      badge.innerText = riskBand;
+      badge.style.color = bColor;
+
+      return {
+        totalRisk: sumRisk,
+        grandNeedMean: grandMean,
+        totalResp: sumResp,
+        riskBand: riskBand,
+        domainResults: domainResults,
+        highCount: highCount
+      };
+    }
+
+    function syncDataToPDFView() {
+      const calc = recalculateScoring();
+
+      const no = document.getElementById('klien_no_asesmen').value.trim() || '-';
+      const nama = document.getElementById('klien_nama').value.trim() || '-';
+      const tglLahir = document.getElementById('klien_tgl_lahir').value || '-';
+      const usia = document.getElementById('klien_usia').value.trim() || '-';
+      const gender = document.getElementById('klien_gender').value;
+      const pend = document.getElementById('klien_pendidikan').value.trim() || '-';
+      const pekerjaan = document.getElementById('klien_pekerjaan').value.trim() || '-';
+      const kawin = document.getElementById('klien_kawin').value;
+      const tgl = document.getElementById('klien_tanggal').value || new Date().toISOString().split('T')[0];
+      const asesor = document.getElementById('klien_asesor').value.trim() || document.getElementById('header-user-display').innerText;
+      const statusHukum = document.getElementById('klien_status_hukum').value.trim() || '-';
+      const pasal = document.getElementById('klien_pasal').value.trim() || '-';
+      const putusan = document.getElementById('klien_putusan').value.trim() || '-';
+      const lama = document.getElementById('klien_lama_pidana').value.trim() || '-';
+      const sisa = document.getElementById('klien_sisa_pidana').value.trim() || '-';
+      const riwayat = document.getElementById('klien_riwayat_pb').value.trim() || '-';
+      const stage = document.getElementById('stage_select').value;
+
+      const trigger = document.getElementById('pw_trigger').value.trim() || '-';
+      const kognisi = document.getElementById('pw_cognition').value.trim() || '-';
+      const maintain = document.getElementById('pw_maintaining').value.trim() || '-';
+      const alt = document.getElementById('pw_alternative').value.trim() || '-';
+
+      const highList = calc.domainResults.filter(d => d.cat === 'Tinggi').map(d => d.name);
+      const prioText = highList.length > 0 ? highList.join(', ') : 'Terdistribusi merata (tidak ada skor tinggi ekstrem)';
+
+      document.getElementById('doc_no_asesmen').innerText = no;
+      document.getElementById('doc_nama').innerText = nama;
+      document.getElementById('doc_tgl_lahir').innerText = tglLahir;
+      document.getElementById('doc_usia_gender').innerText = `${usia} / ${gender}`;
+      document.getElementById('doc_pend_pekerjaan').innerText = `${pend} / ${pekerjaan}`;
+      document.getElementById('doc_kawin').innerText = kawin;
+      document.getElementById('doc_hukum_pasal').innerText = `${statusHukum} / ${pasal}`;
+      document.getElementById('doc_putusan_lama').innerText = `${putusan} (Lama: ${lama})`;
+      document.getElementById('doc_sisa_pidana').innerText = sisa;
+      document.getElementById('doc_riwayat_pb').innerText = riwayat;
+      document.getElementById('doc_tanggal').innerText = tgl;
+
+      document.getElementById('doc_risk_band').innerText = calc.riskBand;
+      document.getElementById('doc_risk_val').innerText = calc.totalRisk;
+      document.getElementById('doc_need_mean').innerText = calc.grandNeedMean;
+      document.getElementById('doc_need_prio').innerText = prioText;
+      document.getElementById('doc_resp_val').innerText = calc.totalResp;
+      document.getElementById('doc_stage_name').innerText = stage.split('(')[0].trim();
+
+      document.getElementById('doc_pw_trigger').innerText = trigger;
+      document.getElementById('doc_pw_cognition').innerText = kognisi;
+      document.getElementById('doc_pw_maintain').innerText = maintain;
+      document.getElementById('doc_pw_alt').innerText = alt;
+
+      document.getElementById('doc_sign_date_loc').innerText = `Ditetapkan, ${tgl}`;
+      document.getElementById('doc_sign_asesor_name').innerText = asesor;
+
+      const editorNarasi = document.getElementById('edit_pdf_narasi');
+      if (!editorNarasi.value.trim()) {
+        regenerateAutoNarrative();
+      } else {
+        updatePDFFromEditor();
+      }
+    }
+
+    function regenerateAutoNarrative() {
+      const calc = recalculateScoring();
+      const nama = document.getElementById('klien_nama').value.trim() || 'Klien';
+      const stage = document.getElementById('stage_select').value;
+      const trigger = document.getElementById('pw_trigger').value.trim() || 'situasi mendesak dan pergaulan';
+      const kognisi = document.getElementById('pw_cognition').value.trim() || 'rasionalisasi keadaan';
+      const highList = calc.domainResults.filter(d => d.cat === 'Tinggi').map(d => d.name);
+      const prioText = highList.length > 0 ? highList.join(', ') : 'tersebar adaptif';
+
+      const generated = `Berdasarkan evaluasi terstruktur RNR-CA 2.0, profil risiko residivisme individu atas nama ${nama} secara provisional berada pada klasifikasi ${calc.riskBand} dengan beban riwayat risiko sejumlah ${calc.totalRisk} dari skala 16. Kebutuhan kriminogenik dinamis (Central Eight) berada pada rata-rata indeks ${calc.grandNeedMean}, dengan fokus domain intervensi utama mencakup: ${prioText}. Rangkaian perilaku tindak pidana teridentifikasi dipicu oleh ${trigger}, serta dipelihara oleh konstruksi berpikir "${kognisi}". Pada aspek responsivitas, subjek memiliki tingkat hambatan ${calc.totalResp}/20 dan berada pada tahap kesiapan perubahan ${stage}. Program rehabilitasi diprioritaskan pada restrukturisasi kognisi, pencegahan kekambuhan, dan pembekalan vokasional mandiri.`;
+
+      document.getElementById('edit_pdf_narasi').value = generated;
+      updatePDFFromEditor();
+    }
+
+    function updatePDFFromEditor() {
+      const perihal = document.getElementById('edit_pdf_perihal').value;
+      const narasi = document.getElementById('edit_pdf_narasi').value;
+      const rekomendasi = document.getElementById('edit_pdf_rekomendasi').value.trim();
+
+      document.getElementById('doc_headline_text').innerText = perihal;
+      document.getElementById('doc_narrative_full').innerText = narasi;
+
+      const rekomBox = document.getElementById('doc_custom_rekomendasi_box');
+      const rekomVal = document.getElementById('doc_custom_rekomendasi_val');
+      if (rekomendasi) {
+        rekomBox.style.display = 'block';
+        rekomVal.innerText = rekomendasi;
+      } else {
+        rekomBox.style.display = 'none';
+      }
+    }
+
+    function exportFormalPDF() {
+      syncDataToPDFView();
+      const element = document.getElementById('printable-pdf-document');
+      const nama = document.getElementById('klien_nama').value.trim() || 'Klien';
+      const no = document.getElementById('klien_no_asesmen').value.trim() || 'RNR';
+
+      showToast('Menyusun dokumen PDF F4 (Rahasia)... Mohon tunggu.');
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `RNR_F4_${nama.replace(/[^a-zA-Z0-9]/g, '_')}_${no.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        showToast('Dokumen PDF Formal F4 berhasil diunduh!');
+      }).catch(err => {
+        console.error(err);
+        showToast('Gagal memproses PDF, gunakan tombol Cetak.');
+      });
+    }
+
+    /* ==========================================================================
+       UNIFIED SUBMIT: KIRIM SELURUH DATA KE SPREADSHEET & LANGSUNG RESET FORM
+       ========================================================================== */
+    function submitAndResetAll() {
+      const nama = document.getElementById('klien_nama').value.trim();
+      const noAsesmen = document.getElementById('klien_no_asesmen').value.trim();
+
+      if (!nama || !noAsesmen) {
+        alert('Mohon lengkapi minimal Nama Klien dan Nomor Asesmen pada Tab 1 sebelum melakukan submit!');
+        activateTab('tab-identitas');
+        return;
+      }
+
+      if (!confirm(`Apakah Anda yakin ingin menyelesaikan dan mengirim seluruh data asesmen Klien: ${nama} ke Spreadsheet?\n\nSetelah berhasil dikirim, formulir akan otomatis dikosongkan untuk pengisian data baru.`)) {
+        return;
+      }
+
+      syncDataToPDFView();
+
+      const btnP4 = document.getElementById('btn-submit-main-p4');
+      const btnP5 = document.getElementById('btn-submit-main-p5');
+      const originalTextP4 = btnP4 ? btnP4.innerHTML : '';
+      const originalTextP5 = btnP5 ? btnP5.innerHTML : '';
+
+      const loadingHtml = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Sheet HASIL...';
+      if (btnP4) { btnP4.innerHTML = loadingHtml; btnP4.disabled = true; }
+      if (btnP5) { btnP5.innerHTML = loadingHtml; btnP5.disabled = true; }
+
+      const identityData = {
+        noAsesmen: noAsesmen,
+        nama: nama,
+        tglLahir: document.getElementById('klien_tgl_lahir').value || '-',
+        usia: document.getElementById('klien_usia').value.trim() || '-',
+        gender: document.getElementById('klien_gender').value,
+        pendidikan: document.getElementById('klien_pendidikan').value.trim() || '-',
+        pekerjaan: document.getElementById('klien_pekerjaan').value.trim() || '-',
+        kawin: document.getElementById('klien_kawin').value,
+        tanggal: document.getElementById('klien_tanggal').value || '-',
+        asesor: document.getElementById('klien_asesor').value.trim() || document.getElementById('header-user-display').innerText,
+        statusHukum: document.getElementById('klien_status_hukum').value.trim() || '-',
+        pasal: document.getElementById('klien_pasal').value.trim() || '-',
+        putusan: document.getElementById('klien_putusan').value.trim() || '-',
+        lamaPidana: document.getElementById('klien_lama_pidana').value.trim() || '-',
+        sisaPidana: document.getElementById('klien_sisa_pidana').value.trim() || '-',
+        riwayatPb: document.getElementById('klien_riwayat_pb').value.trim() || '-'
+      };
+
+      const element = document.getElementById('printable-pdf-document');
+      const opt = {
+        margin: [10, 10, 10, 10],
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 1.5, useCORS: true },
+        jsPDF: { unit: 'mm', format: [215, 330], orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).outputPdf('datauristring').then(pdfDataUri => {
+        const payload = {
+          identity: identityData,
+          pdfBase64: pdfDataUri.split(',')[1],
+          pdfFileName: `RNR_F4_${identityData.nama.replace(/[^a-zA-Z0-9]/g, '_')}_${identityData.noAsesmen.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`
+        };
+
+        function restoreButtons() {
+          if (btnP4) { btnP4.innerHTML = originalTextP4; btnP4.disabled = false; }
+          if (btnP5) { btnP5.innerHTML = originalTextP5; btnP5.disabled = false; }
+        }
+
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(res => {
+              restoreButtons();
+              alert('BERHASIL DISIMPAN!\n\nSeluruh data dan berkas PDF resmi telah tercatat di Sheet HASIL.\nFormulir kini telah dikosongkan dan siap untuk asesmen berikutnya.');
+              resetEntireForm();
+            })
+            .withFailureHandler(err => {
+              restoreButtons();
+              alert('Gagal mengirim ke Google Apps Script: ' + err);
+            })
+            .saveToHasilSheet(payload);
+        } else {
+          // Preview lokal / browser biasa
+          setTimeout(() => {
+            restoreButtons();
+            alert('Mode Pratinjau: Data dan berkas PDF berhasil disimulasikan ke Sheet HASIL.\nFormulir dikosongkan untuk pengisian berikutnya.');
+            resetEntireForm();
+          }, 1200);
+        }
+      }).catch(err => {
+        if (btnP4) { btnP4.innerHTML = originalTextP4; btnP4.disabled = false; }
+        if (btnP5) { btnP5.innerHTML = originalTextP5; btnP5.disabled = false; }
+        alert('Gagal membuat dokumen PDF: ' + err);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('status-toast');
+      document.getElementById('toast-text').innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => { t.classList.remove('show'); }, 4000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
